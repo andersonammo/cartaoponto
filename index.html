@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ammo 360 | Terminal de Ponto</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background-color: #eef2f5; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+    .card { background: white; padding: 35px; border-radius: 10px; box-shadow: 0 8px 20px rgba(0,0,0,0.05); width: 90%; max-width: 360px; text-align: center; }
+    .header { color: #1a3a5a; font-weight: bold; font-size: 1.1em; margin-bottom: 25px; display: block; letter-spacing: 1px; }
+    select, input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #d1d9e0; border-radius: 5px; font-size: 15px; box-sizing: border-box; outline: none; }
+    button { background-color: #1a3a5a; color: white; border: none; padding: 15px; width: 100%; border-radius: 5px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 15px; }
+    #status { margin-top: 15px; font-size: 13px; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="header">ÓTICAS AMMO | PONTO</span>
+    
+    <select id="loja">
+      <option value="" disabled selected>Unidade de Atendimento</option>
+      <option value="Umuarama 1">Umuarama 1</option>
+      <option value="Umuarama 2">Umuarama 2</option>
+      <option value="Prime Toledo">Prime Toledo</option>
+      <option value="Palotina">Palotina</option>
+      </select>
+    
+    <input type="text" id="colaborador" placeholder="Nome do Colaborador">
+    
+    <select id="tipoPonto">
+      <option value="Entrada">Entrada (08:00)</option>
+      <option value="Almoço">Saída p/ Almoço (12:00)</option>
+      <option value="Retorno">Retorno Almoço (14:00)</option>
+      <option value="Saída">Saída Final (18:00)</option>
+    </select>
+
+    <button onclick="registrarPonto()">Confirmar Registro</button>
+    <p id="status"></p>
+  </div>
+
+  <script>
+    const URL_DO_SCRIPT = 'https://script.google.com/macros/s/AKfycbzSMigV3wt9qgKTseHWydS4dTlB1I9PmzGK84BzokkX8LocxJzcJSInVwTnG12kBQNcmg/exec';
+    function registrarPonto() {
+      const loja = document.getElementById('loja').value;
+      const colaborador = document.getElementById('colaborador').value;
+      const tipo = document.getElementById('tipoPonto').value;
+      const status = document.getElementById('status');
+
+      if (!loja || !colaborador) { status.innerHTML = "Preencha os dados corretamente."; return; }
+      status.innerHTML = "Verificando geolocalização...";
+      
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        fetch(URL_DO_SCRIPT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ 
+            colaborador: colaborador, 
+            loja: loja, 
+            tipo: tipo,
+            lat: pos.coords.latitude, 
+            lon: pos.coords.longitude 
+          })
+        }).then(() => { 
+          status.innerHTML = "Registro de " + tipo + " concluído.";
+          status.style.color = "#28a745";
+        });
+      });
+    }
+  </script>
+</body>
+</html>
